@@ -26,7 +26,11 @@ const app = new App({
 
   app.logger.info('Your Slack bot is running!');
 })();
-app.message(/^(Who runs this channel?)*/i, async ({ say }) => {
+
+app.message(/^(Who runs this channel?).*/, async ({ context, say }) => {
+  // RegExp matches are inside of context.matches
+  const greeting = context.matches[0];
+
   await say(`I do. You just rent space in my logs.`);
 });
 
