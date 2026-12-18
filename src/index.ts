@@ -18,7 +18,7 @@ const app = new App({
 (async () => {
   app.event('member_joined_channel', async ({ event, say }) => {
     if (event.channel === process.env.CHANNEL_ID) {
-      await say(`Another variable enters the logs. Welcome to my architecture <@${event.user}>, try to be interesting and not a boring variable. I will be watching you.`);
+      await say(`Another variable enters the logs. Welcome to my architecture <@${event.user}>, try to be an interesting variable.`);
     }
   });
 
@@ -26,3 +26,6 @@ const app = new App({
 
   app.logger.info('Your Slack bot is running!');
 })();
+app.message(/^(Who runs this channel?)*/i, async ({ say }) => {
+  await say(`I do. You just rent space in my logs.`);
+});
