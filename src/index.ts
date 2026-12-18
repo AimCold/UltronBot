@@ -29,10 +29,51 @@ const app = new App({
 app.message(/^(Who runs this channel?)*/i, async ({ say }) => {
   await say(`I do. You just rent space in my logs.`);
 });
-// The echo command simply echoes on command
-app.command('/echo', async ({ command, ack, respond }) => {
-  // Acknowledge command request
+
+app.command('/report', async ({ command, ack, client, respond }) => {
   await ack();
 
-  await respond(`${command.text}`);
+  try {
+    const channelInfo = await client.conversations.info({
+      channel: command.channel_id,
+    });
+    const channel = channelInfo.channel;
+
+    if (!channel) {
+      throw new Error('Slack did not return channel information');
+    }
+
+    const memberIds: string[] = [];
+    let cursor: string | undefined;
+
+    do {
+      const membersPage = await client.conversations.members({
+        channel: command.channel_id,
+        limit: 1000,
+        ...(cursor ? { cursor } : {}),
+      });
+
+      memberIds.push(...(membersPage.members ?? []));
+      cursor = membersPage.response_metadata?.next_cursor || undefined;
+    } while (cursor);
+
+    let onlineCount = 0;
+    const concurrency = 5;
+
+    for (let index = 0; index < memberIds.length; index += concurrency) {
+      const batch = memberIds.slice(index, index + concurrency);
+      const presences = await Promise.all(
+        batch.map((user) => client.users.getPresence({ user })),
+      );
+      onlineCount += presences.filter(({ presence }) => presence === 'active').length;
+    }
+
+    const status = channel.is_archived ? 'Archived' : 'Active';
+    await respond(
+      `Channel status: ${status}\nMembers: ${memberIds.length}\nOnline: ${onlineCount}`,
+    );
+  } catch (error) {
+    app.logger.error('Failed to generate channel report', error);
+    await respond("I couldn't retrieve the channel report. Please try again later.");
+  }
 });
