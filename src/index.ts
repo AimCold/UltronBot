@@ -3,13 +3,20 @@ import { config } from "dotenv";
 
 config();
 
+const token = process.env.SLACK_BOT_TOKEN;
+const signingSecret = process.env.SLACK_SIGNING_SECRET;
+
+if (!token || !signingSecret) {
+  throw new Error("SLACK_BOT_TOKEN and SLACK_SIGNING_SECRET must be set");
+}
+
 const app = new App({
-  token: process.env.SLACK_BOT_TOKEN,
-  signingSecret: process.env.SLACK_SIGNING_SECRET
+  token,
+  signingSecret,
 });
 
 (async () => {
- await app.start(process.env.PORT || 3000);
+  await app.start(process.env.PORT || 3000);
 
- app.logger.info('Your Slack bot is running!');
+  app.logger.info('Your Slack bot is running!');
 })();
