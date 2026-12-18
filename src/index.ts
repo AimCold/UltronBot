@@ -29,3 +29,10 @@ const app = new App({
 app.message(/^(Who runs this channel?)*/i, async ({ say }) => {
   await say(`I do. You just rent space in my logs.`);
 });
+// The echo command simply echoes on command
+app.command('/echo', async ({ command, ack, respond }) => {
+  // Acknowledge command request
+  await ack();
+
+  await respond(`${command.text}`);
+});
