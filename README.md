@@ -9,7 +9,7 @@ What It Does
 
 Welcomer Message: Automatically greets new members when they join the channel.
 
-"/report" Slash Command:** Gives the status of the channel 
+"/report" Slash Command: Gives the status of the channel, total members and online members.
 
 "Who runs this channel?" Auto-Reply:** Listens for the message "Who runs this channel?" and automatically replies with the answer.
 
